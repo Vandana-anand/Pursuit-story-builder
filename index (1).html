@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pursuit Story Builder</title>
+<meta name="description" content="Turn an RFP or client brief into win themes, a value proposition, an executive summary outline and an orals storyboard." />
+<style>
+  :root {
+    --bg: #f7f6f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70;
+    --line: #e4e2dc; --accent: #0f5c4d; --accent-soft: #e3efe9; --warn: #8a4b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141416; --panel: #1d1d20; --ink: #ececee; --muted: #9b9ba3;
+            --line: #2e2e33; --accent: #5cc2a6; --accent-soft: #1f302b; --warn: #f0b060; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { padding: 28px 24px 8px; max-width: 1200px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+  header p { margin: 6px 0 0; color: var(--muted); max-width: 720px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 48px;
+         display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 20px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  .hint { font-weight: 400; color: var(--muted); }
+  input, textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+         border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+  textarea { resize: vertical; min-height: 180px; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 14px; cursor: pointer;
+           border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #0b1f1a; } }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .key-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .status { font-size: 13px; color: var(--muted); min-height: 20px; margin-top: 10px; }
+  .status.error { color: var(--warn); }
+  .out-head { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+              border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 6px; }
+  .out-head h2 { font-size: 16px; margin: 0; }
+  .empty { color: var(--muted); padding: 40px 8px; text-align: center; }
+  #output h2 { font-size: 18px; margin: 22px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  #output h2:first-child { border-top: 0; padding-top: 0; margin-top: 8px; }
+  #output h3 { font-size: 15px; margin: 16px 0 6px; }
+  #output table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+  #output th, #output td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  #output th { background: var(--accent-soft); }
+  #output blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--accent);
+                       background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+           background: var(--accent-soft); color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 24px 32px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pursuit Story Builder</h1>
+  <p>Paste an RFP or client brief. Get win themes, a value proposition, an executive summary outline and an orals storyboard: the core story of a winning bid, in minutes.</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Inputs">
+    <label for="client">Client and deal <span class="hint">(e.g. "Global insurer, claims transformation")</span></label>
+    <input id="client" placeholder="Who is buying, and what?" />
+
+    <label for="offer">Your firm and offering <span class="hint">(what you bring, proof points)</span></label>
+    <textarea id="offer" style="min-height:90px" placeholder="Capabilities, case studies, differentiators, partners..."></textarea>
+
+    <label for="rfp">RFP or client brief</label>
+    <textarea id="rfp" placeholder="Paste the RFP, its key sections, or meeting notes..."></textarea>
+
+    <label for="competitors">Known competitors <span class="hint">(optional)</span></label>
+    <input id="competitors" placeholder="e.g. incumbent, Big 4 firm, niche specialist" />
+
+    <label for="apikey">Anthropic API key <span class="hint">(optional: leave blank for demo mode)</span></label>
+    <input id="apikey" type="password" autocomplete="off" placeholder="sk-ant-..." />
+    <div class="key-note">Your key stays in this browser tab and goes only to Anthropic's API. It is never stored or sent anywhere else.</div>
+
+    <div class="row">
+      <button id="generate" class="primary">Build the story</button>
+      <button id="sample">Load sample RFP</button>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-label="Output">
+    <div class="out-head">
+      <h2>Pursuit story <span id="mode" class="badge" hidden></span></h2>
+      <div class="row" style="margin:0">
+        <button id="copy" disabled>Copy</button>
+        <button id="download" disabled>Download .md</button>
+      </div>
+    </div>
+    <div id="output"><div class="empty">Your win themes, value proposition, executive summary outline and storyboard will appear here.</div></div>
+  </section>
+</main>
+
+<footer>
+  Built with Claude by a B2B growth and pursuit storyteller. Treat the output as a first draft for your bid team to sharpen, not a finished proposal.
+</footer>
+
+<script type="module">
+import Anthropic from "https://esm.sh/@anthropic-ai/sdk";
+import { marked } from "https://esm.sh/marked@12";
+import DOMPurify from "https://esm.sh/dompurify@3";
+
+const $ = (id) => document.getElementById(id);
+let markdown = "";
+
+const SYSTEM_PROMPT = `You are a senior bid strategist and executive storyteller for large B2B services pursuits (technology, AI, business process and transformation deals). You help pursuit teams find the story that wins.
+
+Work only from what the user gives you. Where information is missing, say what you assumed or what the team should find out; never invent client facts, figures or case studies. Write in plain, confident business English. Use the client's own language and priorities from the brief.
+
+Return Markdown with exactly these sections, in this order:
+
+## 1. What the client really wants
+Three to five bullets: the stated need, the unstated need (what success means for the buyer personally), and the main risks they fear.
+
+## 2. Win themes
+Three or four themes. For each: a short bold title, one sentence on the client benefit, and the proof the team should show. Format as a table with columns: Theme | Client benefit | Proof to show.
+
+## 3. Value proposition
+One sentence in the form "For [client], who [need], we [offer] so that [measurable outcome], unlike [alternative], because [proof]." Then a two-sentence elevator version as a blockquote.
+
+## 4. Executive summary outline
+A numbered outline of 5 to 7 sections, each with a one-line heading and one line on what it must say. Lead with the client's outcome, not with the bidder's credentials.
+
+## 5. Orals storyboard
+A table of 6 to 8 slides with columns: # | Slide headline (an action title that states the point) | What it shows | Speaker.
+
+## 6. Competitive angles
+Two or three bullets on how to position against the likely alternatives, including "do nothing" or the incumbent.
+
+## 7. Questions to close before submission
+Three to five specific questions the team should answer or ask the client.`;
+
+const SAMPLE = {
+  client: "Mid-sized European insurer, claims operations transformation",
+  offer: "Global business process and technology services firm. Runs claims operations for 12 insurers. AI-enabled document intake (cut handling time 35% at a UK motor insurer). Partners with Guidewire. Delivery centres in India, Poland and Mexico.",
+  competitors: "Incumbent BPO provider (5-year relationship), a Big 4 consulting firm",
+  rfp: `Request for Proposal: Claims Operations Transformation
+
+Background: We process around 400,000 property and motor claims a year across 4 countries. Customer satisfaction with claims has fallen from 78% to 64% in two years. Average cycle time for simple motor claims is 19 days against a market benchmark of 9. Our claims cost ratio is above our peer group.
+
+Scope: Run first notice of loss (FNOL), document intake and triage, and simple claims settlement. Modernise the process with automation and AI where it is safe to do so. Integrate with our Guidewire ClaimCenter platform, migrated in 2025.
+
+Objectives: Reduce simple-claim cycle time to 10 days within 18 months. Improve claims NPS by 15 points. Reduce operating cost by at least 20%. Maintain full regulatory compliance (GDPR, Solvency II, EU AI Act).
+
+Requirements: Transition plan with no service disruption. Clear governance and reporting. Outcome-based commercial model welcomed. Responsible AI approach, with human review of any claim decline.
+
+Evaluation: Solution 40%, commercial 30%, transition and risk 20%, cultural fit 10%. Shortlisted bidders will present orals to the COO and Head of Claims.`
+};
+
+const DEMO_OUTPUT = `## 1. What the client really wants
+- **Stated need:** run FNOL, intake and simple settlement, and cut simple-claim cycle time from 19 to 10 days within 18 months.
+- **Unstated need:** the COO and Head of Claims need a visible turnaround in customer satisfaction (64% today) that they can report to the board within a year.
+- **Fear 1:** a messy transition that makes service worse before it gets better.
+- **Fear 2:** AI decisions that create regulatory exposure under the EU AI Act.
+- **Fear 3:** another provider that promises savings but delivers headcount moves, not outcomes.
+
+## 2. Win themes
+| Theme | Client benefit | Proof to show |
+|---|---|---|
+| **Faster claims, happier customers** | Simple motor claims settled in under 10 days, lifting NPS by 15+ points | 35% handling-time cut at a UK motor insurer; a cycle-time bridge from 19 to 9 days |
+| **Safe AI, human judgement** | Automation where it is safe, people where it matters, and no decline without human review | Responsible AI framework mapped to the EU AI Act; audit trail demo |
+| **No-drama transition** | Service stays stable while the model changes | Transition playbook from 12 insurer operations; stability metrics from past moves |
+| **Paid for outcomes** | Cost falls by 20%+ and fees are tied to cycle time and NPS | Outcome-based commercial model with gain-share |
+
+## 3. Value proposition
+For a European insurer whose claims experience is falling behind the market, we run and modernise claims operations on your Guidewire platform so that simple claims settle in under 10 days and costs fall by over 20%, unlike a traditional BPO that moves work without changing it, because we already run claims for 12 insurers with AI-enabled intake that has cut handling time by 35%.
+
+> We make your claims fast, safe and cheaper to run, on the platform you already own. And we put our fees behind the results.
+
+## 4. Executive summary outline
+1. **Your customers will feel the difference in 6 months.** The outcome: cycle time, NPS and cost targets, and when each lands.
+2. **Why claims slowed down.** Our reading of the root causes behind the 19-day cycle time and the NPS fall.
+3. **The solution: intake to settlement, redesigned.** FNOL, AI-assisted triage and straight-through settlement on Guidewire.
+4. **AI you can defend to a regulator.** Human review of declines, explainability and EU AI Act alignment.
+5. **A transition with no service dip.** Phased waves, parallel running and clear exit criteria.
+6. **A commercial model tied to your goals.** Gain-share on cycle time and NPS, with a cost floor guaranteed.
+7. **Why us.** Twelve insurer operations, Guidewire partnership, proof from comparable programmes.
+
+## 5. Orals storyboard
+| # | Slide headline | What it shows | Speaker |
+|---|---|---|---|
+| 1 | Simple claims can settle in 9 days, and yours can too | Market benchmark vs. today; the size of the prize | Client partner |
+| 2 | Three bottlenecks cause most of the delay | Root-cause diagram of the current claims journey | Claims domain lead |
+| 3 | AI-assisted intake removes the first bottleneck | Live demo of document intake on a sample motor claim | Solution architect |
+| 4 | Every decline still gets a human decision | Responsible AI controls and the audit trail | AI governance lead |
+| 5 | Customers notice the change within 6 months | Phased roadmap with NPS and cycle-time milestones | Transformation lead |
+| 6 | Transition without a service dip | Wave plan, parallel running, stability metrics | Transition director |
+| 7 | You pay more only when you get more | Outcome-based commercial model and gain-share | Commercial lead |
+| 8 | A team that has done this 12 times | The named team and references from insurers | Client partner |
+
+## 6. Competitive angles
+- **Against the incumbent BPO:** five years of steady service has not stopped cycle time and NPS getting worse. Position this as needing transformation, not more of the same, without criticising their people.
+- **Against the Big 4 firm:** they design the change but rarely run it. Stress that we take accountability for operating results, backed by outcome-based fees.
+- **Against doing nothing:** show the cost of each extra day of cycle time and the lost renewals behind the 14-point fall in satisfaction.
+
+## 7. Questions to close before submission
+1. Which countries and claim types are in the first transition wave?
+2. How is "simple claim" defined, and what share of the 400,000 claims qualifies?
+3. What is the current cost per claim, so the 20% saving can be baselined?
+4. Is there appetite to share gains on NPS, or only on cost and cycle time?
+5. Who on the client side owns EU AI Act compliance, and what approvals will AI triage need?`;
+
+function render(md) {
+  $("output").innerHTML = DOMPurify.sanitize(marked.parse(md));
+}
+
+function setStatus(text, isError = false) {
+  $("status").textContent = text;
+  $("status").classList.toggle("error", isError);
+}
+
+function setBusy(busy) {
+  $("generate").disabled = busy;
+  $("sample").disabled = busy;
+  $("copy").disabled = busy || !markdown;
+  $("download").disabled = busy || !markdown;
+}
+
+function buildPrompt() {
+  return `<client_and_deal>${$("client").value.trim() || "Not given"}</client_and_deal>
+<our_firm_and_offering>${$("offer").value.trim() || "Not given"}</our_firm_and_offering>
+<known_competitors>${$("competitors").value.trim() || "Not given"}</known_competitors>
+<rfp_or_brief>
+${$("rfp").value.trim()}
+</rfp_or_brief>
+
+Build the pursuit story for this opportunity.`;
+}
+
+async function demo() {
+  $("mode").textContent = "Demo output";
+  $("mode").hidden = false;
+  setStatus("Demo mode: showing a sample story for the sample RFP. Add an API key to generate one for your own brief.");
+  markdown = "";
+  const words = DEMO_OUTPUT.split(/(\s+)/);
+  for (let i = 0; i < words.length; i += 6) {
+    markdown += words.slice(i, i + 6).join("");
+    render(markdown);
+    await new Promise((r) => setTimeout(r, 8));
+  }
+  markdown = DEMO_OUTPUT;
+  render(markdown);
+}
+
+async function live(apiKey) {
+  $("mode").textContent = "Generated with Claude";
+  $("mode").hidden = false;
+  setStatus("Thinking through the story...");
+  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+  markdown = "";
+
+  const stream = client.beta.messages.stream({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "medium" },
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: SYSTEM_PROMPT,
+    messages: [{ role: "user", content: buildPrompt() }],
+  });
+
+  stream.on("text", (delta) => {
+    if (!markdown) setStatus("Writing...");
+    markdown += delta;
+    render(markdown);
+  });
+
+  const message = await stream.finalMessage();
+  if (message.stop_reason === "refusal") {
+    setStatus("Claude declined this request. Try removing sensitive details from the brief.", true);
+  } else if (message.stop_reason === "max_tokens") {
+    setStatus("The story was cut off because it hit the length limit. Try a shorter brief.", true);
+  } else {
+    setStatus("Done. Review and sharpen it with your bid team.");
+  }
+}
+
+async function generate() {
+  const apiKey = $("apikey").value.trim();
+  if (apiKey && !$("rfp").value.trim()) {
+    setStatus("Paste an RFP or client brief first.", true);
+    return;
+  }
+  setBusy(true);
+  try {
+    if (apiKey) await live(apiKey);
+    else await demo();
+  } catch (err) {
+    if (err instanceof Anthropic.AuthenticationError) {
+      setStatus("That API key was not accepted. Check it and try again.", true);
+    } else if (err instanceof Anthropic.RateLimitError) {
+      setStatus("Rate limit reached. Wait a minute and try again.", true);
+    } else if (err instanceof Anthropic.APIError) {
+      setStatus(`The API returned an error: ${err.message}`, true);
+    } else {
+      setStatus(`Something went wrong: ${err.message}`, true);
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+$("generate").addEventListener("click", generate);
+$("sample").addEventListener("click", () => {
+  for (const k of ["client", "offer", "competitors", "rfp"]) $(k).value = SAMPLE[k];
+  setStatus("Sample RFP loaded. Click Build the story.");
+});
+$("copy").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(markdown);
+  setStatus("Copied as Markdown.");
+});
+$("download").addEventListener("click", () => {
+  const blob = new Blob([markdown], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pursuit-story.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
